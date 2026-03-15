@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Martino Store — Perfumaria Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --gray-100: #F5F5F5;
+    --gray-200: #E8E8E8;
+    --gray-400: #A0A0A0;
+    --gray-600: #666666;
+    --gray-800: #1A1A1A;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Outfit', sans-serif;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--black);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s var(--ease-out), opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,0,0,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s var(--ease-out), width 0.3s, height 0.3s, border-color 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring.hovering {
+    width: 56px; height: 56px;
+    border-color: var(--black);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--white); }
+  ::-webkit-scrollbar-thumb { background: var(--black); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 60px;
+    mix-blend-mode: difference;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 400;
+    position: relative;
+    padding-bottom: 2px;
+    transition: opacity 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--white);
+    transition: width 0.4s var(--ease-out);
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    background: var(--black);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: clamp(100px, 18vw, 220px);
+    font-weight: 300;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease-out) 0.3s forwards;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 8vw, 100px);
+    font-weight: 300;
+    color: var(--white);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1;
+    opacity: 0;
+    animation: fadeUp 1.2s var(--ease-out) 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gray-400);
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 8px;
+  }
+  .hero-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    margin-top: 32px;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease-out) 0.8s forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 16px;
+    padding: 18px 44px;
+    border: 1px solid var(--white);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 400;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease-out) 1s forwards;
+    transition: color 0.5s;
+  }
+  .hero-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--white);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
+    z-index: -1;
+  }
+  .hero-cta:hover { color: var(--black); }
+  .hero-cta:hover::before { transform: scaleX(1); }
+  .hero-cta span { font-size: 1rem; }
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease-out) 1.4s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gray-600);
+  }
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--gray-600), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 1px; height: 80px;
+    background: var(--gray-200);
+    margin: 0 auto;
+  }
+
+  /* SECTION BASE */
+  section { padding: 120px 60px; }
+  .section-label {
+    font-size: 0.62rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gray-400); margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+  }
+
+  /* CATEGORIES */
+  #categorias { background: var(--white); }
+  .categories-header {
+    text-align: center; margin-bottom: 80px;
+  }
+  .categories-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2px; max-width: 1200px; margin: 0 auto;
+  }
+  .category-panel {
+    position: relative; overflow: hidden;
+    background: var(--black);
+    padding: 80px 60px;
+    min-height: 520px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: pointer;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .category-panel:hover { transform: scale(0.99); }
+  .category-panel.light {
+    background: var(--gray-100);
+  }
+  .cat-number {
+    position: absolute; top: 40px; right: 40px;
+    font-family: var(--font-display);
+    font-size: 4rem; font-weight: 300;
+    color: rgba(255,255,255,0.06);
+  }
+  .category-panel.light .cat-number { color: rgba(0,0,0,0.06); }
+  .cat-label {
+    font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gray-400); margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+  .category-panel:not(.light) .cat-label { color: rgba(255,255,255,0.45); }
+  .cat-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.5vw, 46px);
+    font-weight: 300; letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .category-panel.light .cat-title { color: var(--black); }
+  .cat-line {
+    width: 40px; height: 1px;
+    background: rgba(255,255,255,0.3);
+    margin-bottom: 24px;
+    transition: width 0.5s var(--ease-out);
+  }
+  .category-panel:hover .cat-line { width: 80px; }
+  .category-panel.light .cat-line { background: var(--gray-400); }
+  .cat-desc {
+    font-size: 0.8rem; color: rgba(255,255,255,0.5);
+    line-height: 1.7; max-width: 280px; letter-spacing: 0.02em;
+  }
+  .category-panel.light .cat-desc { color: var(--gray-600); }
+  .cat-arrow {
+    position: absolute; bottom: 40px; right: 40px;
+    width: 48px; height: 48px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.6);
+    font-size: 1.1rem;
+    transition: all 0.4s var(--ease-out);
+  }
+  .category-panel:hover .cat-arrow {
+    background: var(--white); color: var(--black);
+    border-color: var(--white);
+    transform: rotate(45deg);
+  }
+  .category-panel.light .cat-arrow {
+    border-color: var(--gray-300); color: var(--gray-600);
+  }
+  .category-panel.light:hover .cat-arrow {
+    background: var(--black); color: var(--white);
+    border-color: var(--black);
+  }
+
+  /* PRODUCT SECTION */
+  #masculino {
+    background: var(--black);
+    padding: 120px 60px;
+  }
+  .prod-section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 80px; max-width: 1200px; margin-left: auto; margin-right: auto;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .prod-section-header .section-label { color: rgba(255,255,255,0.35); margin-bottom: 12px; }
+  .prod-section-header .section-title { color: var(--white); }
+  .prod-count {
+    font-family: var(--font-display);
+    font-size: 4rem; font-weight: 300; color: rgba(255,255,255,0.08);
+    line-height: 1;
+  }
+
+  /* PRODUCT CARD */
+  .product-wrapper {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .product-badges {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+  }
+  .badge {
+    font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase;
+    padding: 6px 14px; border: 1px solid;
+    font-weight: 400;
+  }
+  .badge-outline { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.5); }
+  .badge-fill { border-color: var(--white); color: var(--black); background: var(--white); }
+  .product-name {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 66px);
+    font-weight: 300; color: var(--white);
+    letter-spacing: 0.05em; line-height: 1.05;
+    margin-bottom: 8px;
+  }
+  .product-name em {
+    font-style: italic; font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    font-size: 0.68em;
+    display: block;
+  }
+  .product-desc {
+    font-size: 0.88rem; color: rgba(255,255,255,0.45);
+    line-height: 1.8; max-width: 360px;
+    margin-top: 24px; margin-bottom: 40px;
+    letter-spacing: 0.02em;
+  }
+  .product-meta {
+    display: flex; align-items: center; gap: 24px; margin-bottom: 40px;
+  }
+  .product-price {
+    font-family: var(--font-display);
+    font-size: 2.4rem; font-weight: 300; color: var(--white);
+    letter-spacing: 0.02em;
+  }
+  .product-note {
+    font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.35); line-height: 1.6;
+  }
+  .product-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 44px;
+    background: var(--white); color: var(--black);
+    text-decoration: none; font-size: 0.72rem;
+    letter-spacing: 0.22em; text-transform: uppercase; font-weight: 400;
+    position: relative; overflow: hidden;
+    border: 1px solid var(--white);
+    cursor: pointer;
+    transition: color 0.5s;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--black);
+    transform: scaleX(0); transform-origin: right;
+    transition: transform 0.5s var(--ease-out); z-index: 0;
+  }
+  .btn-primary:hover { color: var(--white); }
+  .btn-primary:hover::before { transform: scaleX(1); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 32px;
+    border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6);
+    text-decoration: none; font-size: 0.72rem;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    cursor: pointer; background: transparent;
+    transition: all 0.4s var(--ease-out);
+  }
+  .btn-secondary:hover { border-color: var(--white); color: var(--white); }
+
+  .product-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-abstract {
+    width: 320px; height: 420px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pa-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.07);
+    animation: rotateRing 20s linear infinite;
+  }
+  .pa-ring:nth-child(1) { width: 320px; height: 320px; animation-direction: normal; }
+  .pa-ring:nth-child(2) { width: 240px; height: 240px; animation-direction: reverse; animation-duration: 14s; }
+  .pa-ring:nth-child(3) { width: 160px; height: 160px; animation-direction: normal; animation-duration: 10s; border-color: rgba(255,255,255,0.12); }
+  .pa-center {
+    width: 80px; height: 80px;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 2;
+  }
+  .pa-center::before {
+    content: ''; position: absolute; inset: 8px;
+    background: rgba(255,255,255,0.04);
+  }
+  .pa-logo {
+    font-family: var(--font-display); font-size: 1.4rem;
+    color: rgba(255,255,255,0.5); letter-spacing: 0.1em;
+    position: relative; z-index: 1;
+  }
+  .pa-label {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+  }
+  .scent-tags {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .scent-tag {
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* FEMININO EMPTY */
+  #feminino {
+    background: var(--gray-100);
+    padding: 120px 60px;
+  }
+  .fem-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .fem-content .section-label { color: var(--gray-400); margin-bottom: 16px; }
+  .fem-content .section-title { color: var(--black); }
+  .fem-status {
+    margin-top: 48px; padding: 40px;
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    position: relative; overflow: hidden;
+  }
+  .fem-status::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--black);
+  }
+  .fem-status-icon {
+    font-size: 1.4rem; margin-bottom: 16px; opacity: 0.25;
+  }
+  .fem-status-msg {
+    font-family: var(--font-display);
+    font-size: 1.4rem; font-weight: 300; color: var(--black);
+    letter-spacing: 0.04em; line-height: 1.3; margin-bottom: 12px;
+  }
+  .fem-status-sub {
+    font-size: 0.78rem; color: var(--gray-600); letter-spacing: 0.05em; line-height: 1.7;
+  }
+  .fem-notify {
+    margin-top: 24px;
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--black); text-decoration: none;
+    border-bottom: 1px solid var(--gray-200);
+    padding-bottom: 2px;
+    transition: border-color 0.3s;
+  }
+  .fem-notify:hover { border-color: var(--black); }
+  .fem-visual {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fem-abstract {
+    width: 280px; height: 280px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fa-outer {
+    width: 280px; height: 280px;
+    border: 1px solid var(--gray-200);
+    position: absolute; top: 0; left: 0;
+    animation: rotateRing 25s linear infinite;
+    border-radius: 50%;
+  }
+  .fa-inner {
+    width: 180px; height: 180px;
+    border: 1px solid var(--gray-200);
+    position: absolute;
+    animation: rotateRing 18s linear infinite reverse;
+    border-radius: 50%;
+  }
+  .fa-text {
+    font-family: var(--font-display);
+    font-size: 0.9rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gray-400); text-align: center;
+    line-height: 1.6; z-index: 2;
+  }
+
+  /* SOBRE NÓS */
+  #sobre {
+    background: var(--white); padding: 160px 60px;
+  }
+  .sobre-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 2fr; gap: 120px; align-items: start;
+  }
+  .sobre-left .section-label { margin-bottom: 16px; }
+  .sobre-left .section-title { color: var(--black); margin-bottom: 40px; }
+  .sobre-line {
+    width: 40px; height: 1px; background: var(--black);
+  }
+  .sobre-right { padding-top: 8px; }
+  .sobre-quote {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 30px);
+    font-weight: 300; line-height: 1.6;
+    color: var(--black); letter-spacing: 0.02em;
+    margin-bottom: 40px;
+  }
+  .sobre-quote em {
+    font-style: italic; color: var(--gray-600);
+  }
+  .sobre-body {
+    font-size: 0.88rem; color: var(--gray-600);
+    line-height: 1.9; max-width: 520px;
+    letter-spacing: 0.03em; margin-bottom: 48px;
+  }
+  .sobre-stats {
+    display: flex; gap: 60px;
+    padding-top: 40px; border-top: 1px solid var(--gray-200);
+  }
+  .stat-item {}
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.8rem; font-weight: 300; color: var(--black);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat-label {
+    font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gray-400);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--black); padding: 80px 60px 60px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 48px;
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem; font-weight: 300;
+    color: var(--white); letter-spacing: 0.25em; text-transform: uppercase;
+  }
+  .footer-ig {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 14px 24px;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    transition: all 0.4s var(--ease-out);
+  }
+  .footer-ig:hover { border-color: var(--white); color: var(--white); }
+  .ig-icon {
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ig-icon svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+  }
+  .footer-tagline {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1rem; color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left {
+    opacity: 0; transform: translateX(-40px);
+    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0; transform: translateX(40px);
+    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  @keyframes rotateRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 24px 28px; }
+    .nav-links { display: none; }
+    section { padding: 80px 28px; }
+    #masculino, #feminino, #sobre { padding: 80px 28px; }
+    footer { padding: 60px 28px 48px; }
+    .categories-grid { grid-template-columns: 1fr; }
+    .category-panel { min-height: 320px; padding: 48px 32px; }
+    .product-wrapper { grid-template-columns: 1fr; gap: 48px; }
+    .product-visual { display: none; }
+    .fem-inner { grid-template-columns: 1fr; gap: 48px; }
+    .fem-visual { display: none; }
+    .sobre-inner { grid-template-columns: 1fr; gap: 48px; }
+    .sobre-stats { gap: 32px; }
+    .footer-top { flex-direction: column; gap: 32px; align-items: flex-start; }
+    .footer-bottom { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .prod-section-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">Martino Store</a>
+  <ul class="nav-links">
+    <li><a href="#categorias">Categorias</a></li>
+    <li><a href="#masculino">Masculino</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-text">Martino</div>
+  <div class="hero-tag">Perfumaria Premium — Est. 2025</div>
+  <h1 class="hero-title">
+    Martino Store
+    <em>Presença que se sente</em>
+  </h1>
+  <p class="hero-subtitle">Fragrâncias que definem o homem</p>
+  <a href="#masculino" class="hero-cta">
+    <span>Explorar Perfumes Masculinos</span>
+    <span>→</span>
+  </a>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- CATEGORIAS -->
+<section id="categorias">
+  <div class="categories-header reveal">
+    <div class="section-label">Coleção</div>
+    <h2 class="section-title">Nossas Categorias</h2>
+  </div>
+
+  <div class="categories-grid">
+    <!-- MASCULINO -->
+    <a href="#masculino" class="category-panel reveal" style="transition-delay:0.1s; text-decoration:none;">
+      <div class="cat-number">01</div>
+      <div>
+        <div class="cat-label">Coleção Principal</div>
+        <h3 class="cat-title">Perfumes<br>Masculinos</h3>
+        <div class="cat-line"></div>
+        <p class="cat-desc">Fragrâncias marcantes para homens de presença. Intensidade, elegância e sofisticação.</p>
+      </div>
+      <div class="cat-arrow">→</div>
+    </a>
+
+    <!-- FEMININO -->
+    <a href="#feminino" class="category-panel light reveal" style="transition-delay:0.2s; text-decoration:none;">
+      <div class="cat-number">02</div>
+      <div>
+        <div class="cat-label">Coleção Feminina</div>
+        <h3 class="cat-title">Perfumes<br>Femininos</h3>
+        <div class="cat-line"></div>
+        <p class="cat-desc">Uma curadoria para mulheres refinadas. Em breve, novas fragrâncias disponíveis.</p>
+      </div>
+      <div class="cat-arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<!-- PRODUTO MASCULINO -->
+<section id="masculino">
+  <div class="prod-section-header reveal">
+    <div>
+      <div class="section-label">Perfumes Masculinos</div>
+      <h2 class="section-title" style="color:var(--white);">Destaque<br>da Coleção</h2>
+    </div>
+    <div class="prod-count">01</div>
+  </div>
+
+  <div class="product-wrapper">
+    <div class="reveal-left">
+      <div class="product-badges">
+        <span class="badge badge-fill">Mais Procurado</span>
+        <span class="badge badge-outline">Destaque da Semana</span>
+        <span class="badge badge-outline">Oferta Especial</span>
+        <span class="badge badge-outline">Condição Exclusiva</span>
+      </div>
+
+      <h2 class="product-name">
+        Asad
+        <em>Tradicional</em>
+      </h2>
+
+      <p class="product-desc">
+        Fragrância marcante, intensa e elegante para homens de presença.<br>
+        Uma composição que anuncia sua chegada antes mesmo de sua voz.
+      </p>
+
+      <div class="scent-tags">
+        <span class="scent-tag">Oriental</span>
+        <span class="scent-tag">Amadeirado</span>
+        <span class="scent-tag">Intenso</span>
+        <span class="scent-tag">Sofisticado</span>
+      </div>
+
+      <div class="product-meta" style="margin-top:32px;">
+        <div class="product-price">R$ 220,00</div>
+        <div class="product-note">
+          À vista<br>ou parcelado
+        </div>
+      </div>
+
+      <div class="product-actions">
+        <button class="btn-primary" onclick="handleBuy()">
+          <span>Comprar Agora</span>
+        </button>
+        <button class="btn-secondary" onclick="handleDetails()">Ver Detalhes</button>
+      </div>
+    </div>
+
+    <!-- VISUAL ABSTRATO -->
+    <div class="product-visual reveal-right">
+      <div style="text-align:center;">
+        <div class="product-abstract">
+          <div class="pa-ring"></div>
+          <div class="pa-ring"></div>
+          <div class="pa-ring"></div>
+          <div class="pa-center">
+            <span class="pa-logo">M</span>
+          </div>
+        </div>
+        <div class="pa-label">Asad Tradicional — 100ml EDP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEMININO EMPTY -->
+<section id="feminino">
+  <div class="fem-inner">
+    <div class="fem-content reveal-left">
+      <div class="section-label">Categoria</div>
+      <h2 class="section-title">Perfumes<br>Femininos</h2>
+
+      <div class="fem-status">
+        <div class="fem-status-icon">◇</div>
+        <div class="fem-status-msg">Estamos sem estoque<br>no momento.</div>
+        <p class="fem-status-sub">
+          Nossa curadoria feminina está em fase de reabastecimento.<br>
+          Novas fragrâncias em breve.
+        </p>
+        <a href="#" class="fem-notify">
+          Avise-me quando disponível →
+        </a>
+      </div>
+    </div>
+
+    <div class="fem-visual reveal-right">
+      <div class="fem-abstract">
+        <div class="fa-outer"></div>
+        <div class="fa-inner"></div>
+        <div class="fa-text">
+          Em<br>Breve
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE NÓS -->
+<section id="sobre">
+  <div class="sobre-inner">
+    <div class="reveal-left">
+      <div class="section-label">Nossa história</div>
+      <h2 class="section-title">Sobre<br>Nós</h2>
+      <div class="sobre-line"></div>
+    </div>
+
+    <div class="sobre-right reveal-right">
+      <p class="sobre-quote">
+        "Acreditamos que a <em>presença de um homem</em><br>
+        começa pelo que ele transmite —<br>
+        antes mesmo de falar."
+      </p>
+      <p class="sobre-body">
+        A Martino Store nasceu em 2025 com um propósito claro: elevar a vaidade masculina. Somos uma curadoria de fragrâncias pensada para homens que valorizam identidade, presença e autoestima. Cada produto que oferecemos foi escolhido com rigor, focado em quem entende que cuidar da própria imagem não é luxo — é postura.
+      </p>
+      <div class="sobre-stats">
+        <div class="stat-item">
+          <div class="stat-number">2025</div>
+          <div class="stat-label">Fundação</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Curado à mão</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">BR</div>
+          <div class="stat-label">Base Brasil</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-logo">Martino Store</div>
+      <a href="https://instagram.com/Martino_Store5" target="_blank" class="footer-ig">
+        <div class="ig-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        @Martino_Store5
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Martino Store — Todos os direitos reservados</span>
+      <span class="footer-tagline">Presença que se sente.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div id="modal" style="
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center;
+">
+  <div id="modal-box" style="
+    background:var(--white); max-width:440px; width:90%;
+    padding:56px 48px; position:relative;
+    opacity:0; transform:translateY(24px);
+    transition:all 0.5s var(--ease-out);
+  ">
+    <button onclick="closeModal()" style="
+      position:absolute; top:24px; right:24px;
+      background:none; border:none; cursor:none;
+      font-size:1.2rem; color:var(--gray-400);
+    ">✕</button>
+    <div style="font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gray-400);margin-bottom:16px;">Asad Tradicional</div>
+    <div id="modal-title" style="font-family:var(--font-display);font-size:1.8rem;font-weight:300;margin-bottom:16px;line-height:1.2;"></div>
+    <div id="modal-body" style="font-size:0.85rem;color:var(--gray-600);line-height:1.8;margin-bottom:32px;letter-spacing:0.02em;"></div>
+    <a href="https://instagram.com/Martino_Store5" target="_blank" style="
+      display:inline-flex;align-items:center;gap:12px;
+      padding:16px 36px; background:var(--black); color:var(--white);
+      text-decoration:none; font-size:0.7rem;
+      letter-spacing:0.22em; text-transform:uppercase;
+    ">Entre em contato →</a>
+  </div>
+</div>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a, button, .category-panel').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+  });
+
+  // SCROLL REVEAL
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), 0);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // MODAL
+  const modal = document.getElementById('modal');
+  const modalBox = document.getElementById('modal-box');
+  function openModal(title, body) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    modal.style.display = 'flex';
+    setTimeout(() => { modalBox.style.opacity = '1'; modalBox.style.transform = 'translateY(0)'; }, 10);
+  }
+  function closeModal() {
+    modalBox.style.opacity = '0'; modalBox.style.transform = 'translateY(24px)';
+    setTimeout(() => { modal.style.display = 'none'; }, 400);
+  }
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  function handleBuy() {
+    openModal('Comprar Asad Tradicional', 'Para adquirir este produto, entre em contato conosco pelo Instagram @Martino_Store5. Respondemos rapidamente e garantimos atendimento personalizado.');
+  }
+  function handleDetails() {
+    openModal('Asad Tradicional — 100ml EDP', 'Uma fragrância oriental amadeirada com notas de couro, baunilha e âmbar. Projetada para homens que valorizam intensidade e sofisticação. Longa fixação. Ideal para uso noturno e ocasiões especiais. Preço: R$ 220,00.');
+  }
+
+  // PARALLAX HERO BG TEXT
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const bg = document.querySelector('.hero-bg-text');
+    if (bg) bg.style.transform = `translate(-50%, calc(-50% + ${y * 0.3}px))`;
+  });
+</script>
+</body>
+</html>
